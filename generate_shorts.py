@@ -19,7 +19,7 @@ OUT = Path("output")
 OUT.mkdir(exist_ok=True)
 
 API_KEY = os.environ.get("GEMINI_API_KEY", "")
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
 LANG = os.environ.get("SHORTS_LANGUAGE", "Hindi")
 THEME = os.environ.get(
     "CHANNEL_THEME",
