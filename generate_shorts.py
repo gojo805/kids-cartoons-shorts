@@ -673,30 +673,35 @@ def create_video(video, index):
     work = OUT / slug
     work.mkdir(exist_ok=True)
 
-    audio = work / "voice.wav"
+        audio = work / "voice.mp3"
 
-    # Hindi voiceover
+    # Natural Hindi female voice - Microsoft Edge TTS
     subprocess.run(
         [
-            "espeak-ng",
-            "-v", VOICE,
-            "-s", "145",
-            "-a", "170",
-            "-w", str(audio),
-            video["voiceover"]
+            "edge-tts",
+            "--voice", "hi-IN-SwaraNeural",
+            "--rate", "+0%",
+            "--text", video["voiceover"],
+            "--write-media", str(audio)
         ],
         check=True
     )
 
     if not audio.exists() or audio.stat().st_size == 0:
-        raise RuntimeError("Hindi voice generation failed.")
+        raise RuntimeError("Hindi female voice generation failed.")
 
-    with wave.open(str(audio), "rb") as wf:
+    duration_text = subprocess.check_output(
+        [
+            "ffprobe",
+            "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            str(audio)
+        ],
+        text=True
+    ).strip()
 
-        duration = (
-            wf.getnframes() /
-            float(wf.getframerate())
-        )
+    duration = float(duration_text)
 
     if duration < 5:
         raise RuntimeError("Voiceover duration is too short.")
