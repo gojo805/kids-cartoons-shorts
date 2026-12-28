@@ -35,7 +35,7 @@ jobs:
       - name: Generate two Hindi Shorts
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
           SHORTS_LANGUAGE: ${{ vars.SHORTS_LANGUAGE }}
           CHANNEL_THEME: ${{ vars.CHANNEL_THEME }}
         run: python generate_shorts.py
