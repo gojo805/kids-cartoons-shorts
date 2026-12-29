@@ -107,7 +107,7 @@ Make visual descriptions different for every scene.
         method="POST"
     )
 
-        import time
+    import time
 
     for attempt in range(1, 4):
         try:
