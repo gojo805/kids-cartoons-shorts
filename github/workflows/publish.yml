@@ -1,6 +1,13 @@
+
 name: Upload Approved Shorts
 
 on:
+  workflow_run:
+    workflows:
+      - Generate daily Shorts
+    types:
+      - completed
+
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -18,7 +25,12 @@ permissions:
 
 jobs:
   upload:
-    if: ${{ inputs.approval == 'APPROVE' }}
+    if: >-
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'workflow_dispatch' &&
+      inputs.approval == 'APPROVE')
+
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -37,19 +49,20 @@ jobs:
           pip install -r requirements.txt
           pip install google-api-python-client google-auth google-auth-httplib2
 
-      - name: Download approved drafts
+      - name: Download generated drafts
         uses: actions/download-artifact@v4
         with:
-          name: shorts-drafts-${{ inputs.source_run_id }}
+          name: shorts-drafts-${{ github.event.workflow_run.id || inputs.source_run_id }}
           path: downloaded-drafts
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ github.event.workflow_run.id || inputs.source_run_id }}
 
-      - name: Upload approved Shorts
+      - name: Upload Shorts
         env:
-          APPROVAL: ${{ inputs.approval }}
+          APPROVAL: ${{ github.event_name == 'workflow_run' && 'APPROVE' || inputs.approval }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_PRIVACY_STATUS: private
         run: python upload_shorts.py
+
