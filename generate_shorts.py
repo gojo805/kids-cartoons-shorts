@@ -129,8 +129,13 @@ Make visual descriptions different for every scene.
             )
 
         except Exception as error:
-            raise RuntimeError(f"Gemini connection failed: {error}")
-        raise RuntimeError(f"Gemini connection failed: {error}")
+    if attempt < 3:
+        wait = attempt * 30
+        print(f"Gemini connection slow. Retrying in {wait} seconds...")
+        time.sleep(wait)
+        continue
+
+    raise RuntimeError(f"Gemini connection failed: {error}")
 
     candidates = data.get("candidates", [])
 
