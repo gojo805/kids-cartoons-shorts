@@ -106,8 +106,7 @@ Make visual descriptions different for every scene.
         headers={"Content-Type": "application/json"},
         method="POST"
     )
-
-    import time
+import time
 
     for attempt in range(1, 4):
         try:
@@ -129,15 +128,16 @@ Make visual descriptions different for every scene.
             )
 
         except Exception as error:
-    if attempt < 3:
-        wait = attempt * 30
-        print(f"Gemini connection slow. Retrying in {wait} seconds...")
-        time.sleep(wait)
-        continue
+            if attempt < 3:
+                wait = attempt * 30
+                print(f"Gemini connection slow. Retrying in {wait} seconds...")
+                time.sleep(wait)
+                continue
 
-    raise RuntimeError(f"Gemini connection failed: {error}")
+            raise RuntimeError(f"Gemini connection failed: {error}")
 
     candidates = data.get("candidates", [])
+
 
     if not candidates:
         raise RuntimeError(
