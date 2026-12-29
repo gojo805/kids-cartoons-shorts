@@ -3,6 +3,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import wave
 import urllib.request
 import urllib.error
@@ -106,7 +107,6 @@ Make visual descriptions different for every scene.
         headers={"Content-Type": "application/json"},
         method="POST"
     )
-import time
 
     for attempt in range(1, 4):
         try:
