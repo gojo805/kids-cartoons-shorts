@@ -671,7 +671,8 @@ def create_video(video, index):
     slug = f"short_{index+1}"
 
     work = OUT / slug
-    work.mkdir(exist_ok=True)    audio = work / "voice.mp3"
+    work.mkdir(exist_ok=True)    
+    audio = work / "voice.mp3"
 
     # Natural Hindi female voice - Microsoft Edge TTS
     subprocess.run(
