@@ -107,17 +107,29 @@ Make visual descriptions different for every scene.
         method="POST"
     )
 
-    try:
-        with urllib.request.urlopen(request, timeout=120) as response:
-            data = json.loads(response.read().decode("utf-8"))
+        import time
 
-    except urllib.error.HTTPError as error:
-        details = error.read().decode("utf-8", errors="replace")
-        raise RuntimeError(
-            f"Gemini API error {error.code}: {details[:1500]}"
-        )
+    for attempt in range(1, 4):
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            break
 
-    except Exception as error:
+        except urllib.error.HTTPError as error:
+            details = error.read().decode("utf-8", errors="replace")
+
+            if error.code in (429, 500, 502, 503, 504) and attempt < 3:
+                wait = attempt * 20
+                print(f"Gemini busy. Retrying in {wait} seconds...")
+                time.sleep(wait)
+                continue
+
+            raise RuntimeError(
+                f"Gemini API error {error.code}: {details[:1500]}"
+            )
+
+        except Exception as error:
+            raise RuntimeError(f"Gemini connection failed: {error}")
         raise RuntimeError(f"Gemini connection failed: {error}")
 
     candidates = data.get("candidates", [])
